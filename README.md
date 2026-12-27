@@ -1,59 +1,67 @@
 # Cricket Game
 
-A small hand-cricket game built with Python. The repository contains a command-line version and a Tkinter-based desktop interface.
+A small hand-cricket project built with Python. It contains a command-line game and an earlier Tkinter desktop interface.
 
 ## Features
 
 - Toss to decide who bats first.
 - Choose a number from 1 to 6 on each delivery.
 - Matching player and computer choices count as a wicket.
-- Two innings, with a 12-ball limit and two wickets per innings.
-- Match results can be appended to a CSV score file.
+- Two innings, with a maximum of 12 balls and 2 wickets per innings.
+- The second innings ends early when the chasing side passes the target.
+- Command-line match results are appended to a CSV score file.
 
 ## Requirements
 
 - Python 3
 - Tkinter for the desktop interface (usually included with standard Python installations; some Linux distributions package it separately).
 
-The game uses Python standard-library modules. No third-party Python packages are declared.
+The command-line game and its tests use only Python standard-library modules.
 
-## Running the game
+## Running the command-line game
 
-Run commands from the repository root so the CSV files and image assets can be found using their relative paths.
-
-### Command-line version
+Run from the repository root:
 
 ```bash
 python game.py
 ```
 
-### Tkinter interface
+## Running the Tkinter interface
 
 ```bash
 python loginui.py
 ```
 
-The GUI flow uses the CSV account file described below. The current GUI login and match flow has known issues and has not yet been runtime-verified; treat it as an existing student project rather than a production-ready application.
+The Tkinter interface is a legacy implementation. Its login/signup flow and parts of its match flow have known issues and have not yet been fully runtime-verified. It currently stores credentials in a local CSV file without password hashing; do not use real or reused passwords.
+
+## Running tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The automated tests cover the command-line innings logic, input validation, target stopping, match results, and CSV header handling. They do not cover the Tkinter interface.
 
 ## Project structure
 
 | File | Purpose |
 | --- | --- |
-| `game.py` | Command-line hand-cricket game |
-| `GameUI.py` | Tkinter toss and match interface |
+| `game.py` | Command-line hand-cricket game and reusable game functions |
+| `GameUI.py` | Legacy Tkinter toss and match interface |
 | `loginui.py` | Tkinter sign-in screen |
 | `signup.py` | Tkinter sign-up screen |
-| `cricketscore.csv` | Stored match scores and results |
-| `gameuserdetails.csv` | Local account data used by the GUI |
+| `tests/test_game.py` | Unit tests for command-line game logic |
+| `cricketscore.csv` | Existing match score history; command-line results append here |
+| `gameuserdetails.csv` | Local account data used by the legacy GUI |
 | `login (2).png`, `login.jpg`, `login.png` | Existing image assets |
 
 ## Data and security notes
 
-- Match results are appended to `cricketscore.csv`.
-- The GUI account flow currently stores credentials in `gameuserdetails.csv` without password hashing. Do not use real or reused passwords.
-- The CSV files are local application data, not a secure database.
-- This project has not been audited or hardened for multi-user or production use.
+- The command-line game appends one match record to `cricketscore.csv` and writes the header only when the file is new or empty.
+- The legacy GUI account flow stores credentials in `gameuserdetails.csv` without password hashing. This is not suitable for real accounts.
+- CSV files are local application data, not a secure database.
+- This project has not been audited or hardened for production use.
 
 ## Verification status
 
-The repository has not yet been supplied with an automated test suite or CI workflow. The source has been inspected, but application startup, GUI interaction, and complete match flows still need to be tested on a machine with Python and Tkinter installed.
+The command-line game has unit tests for its core innings and result logic. The Tkinter application still requires manual testing on a machine with a graphical display and Tkinter installed.
