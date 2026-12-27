@@ -1,198 +1,141 @@
-from tkinter import *
-from tkinter import messagebox
-import random
+"""Command-line hand-cricket game."""
+
 import csv
+import os
+import random
 
-print("                        WELCOME TO CRICKET GAME                    ")
-print('''
-
-        ''')
-
-#introduction
-print('''                       RULES AND REGULATIONS
-        1.You need to select a random number between 1 to 6.
-        2.If the number selected by you and computer are same then it will be
-            a Wicket,If different then the number will be added as runs for the
-            player who is batting.
-        3.You will get 12 Balls and 2 Wickets to play.
-        4.The player or computer,who scores highest runs wins the game.''')
-            
+SCORE_FILE = "cricketscore.csv"
+BALL_LIMIT = 12
+WICKET_LIMIT = 2
 
 
+def play_innings(batting_side, input_fn=input, output_fn=print, rng=None, target=None):
+    """Play one innings and return its score, wickets, and balls faced."""
+    rng = rng or random
+    runs = 0
+    wickets = 0
+    balls = 0
 
-print("\n------------------------START GAME------------------------")
-    
-# Toss 
-    
-print("\nHERE COMES THE TOSS")
-print("\nPress:\n1.For Heads\n2.For Tails")
+    while balls < BALL_LIMIT and wickets < WICKET_LIMIT:
+        if target is not None and runs > target:
+            break
 
-toss = int(input("Choose 1 or 2: "))
+        try:
+            user_choice = int(input_fn("Choose a number from 1 to 6: "))
+        except (TypeError, ValueError):
+            output_fn("Please enter a whole number from 1 to 6.")
+            continue
 
-random_toss = random.randint(1,2)
-random_opt = random.randint(1,2)
-user_opt = 0
-comp_opt = 0
-if random_toss == toss:
-    print("\nYou won the toss")
-    user_opt = input("Choose bat or ball: ")
-else:
-    print("\nYou lost the toss")
-    if random_opt == 1:
-        comp_opt = "bat"
-        print("Computer choose to",comp_opt)
+        if not 1 <= user_choice <= 6:
+            output_fn("Please choose a valid value from 1 to 6.")
+            continue
 
-    elif random_opt == 2:
-        comp_opt = "ball"
-        print("Computer choose to",comp_opt)
-    
-# runs_1 is users score
-# runs_2 is computers score
-#wickets_1 is users number of wickets
-#wickets_2 is computers number of wickets
+        computer_choice = rng.randint(1, 6)
+        balls += 1
+        output_fn("Your choice: {} | Computer's choice: {}".format(
+            user_choice, computer_choice
+        ))
 
-#First Innings
-
-print("\n--------------------FIRST INNINGS BEGINS--------------------")
-    
-runs_1 = 0
-wickets_1 = 0
-balls_1 = 0
-    
-while wickets_1 != 2 and balls_1 != 12:
-    
-    user_choice = int(input("\nChoose any number from 1 to 6: "))
-    comp_choice = random.randint(1,6)
-    
-    if user_choice < 1 or user_choice > 6:
-        print("\nPlease choose a VALID VALUE from 1 to 6.")
-    
-    else:
-        print("Your choice: ",user_choice,"\nComputer's choice: ",comp_choice)
-    
-        if user_choice == comp_choice:
-            wickets_1 += 1
-    
+        if user_choice == computer_choice:
+            wickets += 1
+            output_fn("Wicket!")
         else:
-            if user_opt == "bat" or comp_opt == "ball":
-                Bat_first = "You"
-                Ball_first = "Computer"
-                runs_1 += user_choice
-    
-            elif user_opt == "ball" or comp_opt == "bat":
-                Bat_first = "Computer"
-                Ball_first = "You"
-                runs_1 += comp_choice
-    
-        print("\nScore =",runs_1,"/",wickets_1)
-    
-        balls_1 += 1
-    
-        if balls_1 == 6:
-            print("End of Over 1")
-    
-        elif balls_1 == 12:
-            print("End of Over 2")
-    
-        print("Balls remaining: ",12 - balls_1)
-    
-print("\n--------------------End of First Innings--------------------")
-print("\n--------------------FIRST INNINGS SCORE---------------------")
-    
-print("\nFinal Score:")
-print("Runs =",runs_1)
-print("wickets =",wickets_1)
+            scored = user_choice if batting_side == "Player" else computer_choice
+            runs += scored
+            output_fn("{} scored {} run(s).".format(batting_side, scored))
 
-print("\n",Ball_first,"needs",runs_1 + 1,"runs to win.")
-    
-# Second Innings 
-    
-print("\n--------------------SECOND INNINGS BEGINS---------------------")
-    
-runs_2 = 0
-wickets_2 = 0
-balls_2 = 0
-    
-while wickets_2 != 2 and balls_2 != 12 and runs_2 <= runs_1:
-    
-    user_choice = int(input("\nChoose any number from 1 to 6: "))
-    comp_choice = random.randint(1,6)
-    
-    if user_choice < 1 or user_choice > 6:
-        print("\nPlease choose a VALID VALUE from 1 to 6.")
-    
-    else:
-        print("Your choice: ",user_choice,"\nComputer's choice: ",comp_choice)
-    
-        if user_choice == comp_choice:
-            wickets_2 += 1
-    
-        else:
-            if Bat_first == "Computer": 
-                runs_2 += user_choice
-                Bat_second = "You"
-    
-            elif Bat_first == "You":
-                runs_2 += comp_choice
-                Bat_second = "Computer"
-    
-        print("\nScore =",runs_2,"/",wickets_2)
-    
-        balls_2 += 1
-    
-        if balls_2 == 6:
-            print("End of Over 1")
-    
-        elif balls_2 == 12:
-            print("End of Over 2")
-    
-        if runs_2 <= runs_1 and balls_2 <= 11 and wickets_2 != 2:
-            print("To win:",runs_1 - runs_2 + 1,"runs needed from",12 - balls_2,"balls.")
-    
-print("\n--------------------End of Second Innings--------------------")
-print("\n--------------------SECOND INNINGS SCORE---------------------")
-    
-print("\nFinal Score:")
-print("Runs =",runs_2)
-print("wickets =",wickets_2)
-    
-# Match Result 
-    
-print("\n--------------------MATCH RESULT--------------------")
+        output_fn("Score: {}/{} ({} balls)".format(runs, wickets, balls))
 
-    
-if runs_1 > runs_2:
-    
-    if Bat_first == "You": 
-        print("\nCongratulations! You won the Match by",runs_1 - runs_2,"runs.")
-        result = 'Player won the match'
-    
+        if balls in (6, 12):
+            output_fn("End of over {}.".format(balls // 6))
+
+    return {"runs": runs, "wickets": wickets, "balls": balls}
+
+
+def determine_result(first_innings, second_innings, first_batter, second_batter):
+    """Return a readable result for the two innings."""
+    first_runs = first_innings["runs"]
+    second_runs = second_innings["runs"]
+
+    if first_runs == second_runs:
+        return "Match tied"
+
+    if first_runs > second_runs:
+        winner = first_batter
+        margin = first_runs - second_runs
+        return "{} won by {} run(s)".format(winner, margin)
+
+    winner = second_batter
+    wickets_left = WICKET_LIMIT - second_innings["wickets"]
+    return "{} won by {} wicket(s)".format(winner, wickets_left)
+
+
+def save_match_result(first_innings, second_innings, result, filename=SCORE_FILE):
+    """Append one match record, writing a header for a new/empty file."""
+    needs_header = not os.path.exists(filename) or os.path.getsize(filename) == 0
+    with open(filename, "a", newline="", encoding="utf-8") as score_file:
+        writer = csv.writer(score_file)
+        if needs_header:
+            writer.writerow(("1st Innings Score", "2nd Innings Score", "Match result"))
+        writer.writerow((first_innings["runs"], second_innings["runs"], result))
+
+
+def main():
+    print("WELCOME TO CRICKET GAME")
+    print(
+        "\nRULES\n"
+        "1. Choose a number from 1 to 6 on each ball.\n"
+        "2. If both choices match, the batter is out.\n"
+        "3. Each innings has up to 12 balls and 2 wickets.\n"
+        "4. The side with the higher score wins."
+    )
+
+    while True:
+        try:
+            toss_choice = int(input("\nToss: 1 for Heads, 2 for Tails: "))
+            if toss_choice in (1, 2):
+                break
+        except ValueError:
+            pass
+        print("Please enter 1 or 2.")
+
+    toss_result = random.randint(1, 2)
+    if toss_choice == toss_result:
+        print("You won the toss.")
+        while True:
+            decision = input("Choose bat or ball: ").strip().lower()
+            if decision in ("bat", "ball"):
+                break
+            print("Please enter 'bat' or 'ball'.")
+        first_batter = "Player" if decision == "bat" else "Computer"
     else:
-        print("\nBetter luck next time! The Computer won the Match by",runs_1 - runs_2,"runs.")
-        result = 'computer won the match'
-    
-elif runs_2 > runs_1:
-    
-    if Bat_second == "You": 
-        print("\nCongratulations! You won the Match by",2 - wickets_2,"wickets.")
-        result = 'Player won the match'
-    
-    else:
-        print("\nBetter luck next time! The Computer won the Match by",2 - wickets_2,"wickets.")
-        result = 'computer won the match'
-    
-else:
-    print("The Match is a Tie ")
-    result = 'match is a tie'
-print("----------------------------------------------------------------")
-print('''
-            ''')
-# saving the match results in csv file named cricketscore
-with open('cricketscore.csv','a+',newline='') as f:
-    fwriter=csv.writer(f)
-    fwriter.writerow(('1st Innings Score','2nd Innings Score','Match result'))
-    fwriter.writerow((runs_1,runs_2,result))
-    f.seek(0)
-    freader = csv.reader(f)
-    for i in freader:
-        print(i)
+        print("You lost the toss.")
+        first_batter = random.choice(("Player", "Computer"))
+        print("Computer chose {}.".format(
+            "bat" if first_batter == "Computer" else "ball"
+        ))
+
+    second_batter = "Computer" if first_batter == "Player" else "Player"
+
+    print("\nFIRST INNINGS: {}".format(first_batter))
+    first_innings = play_innings(first_batter)
+    print("\nFirst innings: {}/{}".format(
+        first_innings["runs"], first_innings["wickets"]
+    ))
+
+    print("\nSECOND INNINGS: {}".format(second_batter))
+    second_innings = play_innings(second_batter, target=first_innings["runs"])
+    print("\nSecond innings: {}/{}".format(
+        second_innings["runs"], second_innings["wickets"]
+    ))
+
+    result = determine_result(
+        first_innings, second_innings, first_batter, second_batter
+    )
+    print("\nMATCH RESULT: {}".format(result))
+    save_match_result(first_innings, second_innings, result)
+    print("Match result saved to {}.".format(SCORE_FILE))
+
+
+if __name__ == "__main__":
+    main()
